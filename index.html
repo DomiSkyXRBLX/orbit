@@ -39,7 +39,7 @@ a{color:inherit}
 .stop{position:absolute;top:32%}
 @media(max-width:700px){.nav{grid-template-columns:1fr auto}.links{display:none}}
 #story{height:510vh;position:relative}
-#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#fdfeff 22%,#d5e8fd 78%,#b7d6fb);--W:min(84vw,90svh,100vw - 300px);--H:calc(var(--W)*.625);--hy:78svh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#fdfeff 22%,#d5e8fd 78%,#b7d6fb);--W:min(84vw,90svh,100vw - 300px);--H:calc(var(--W)*.688);--hy:80svh}
 .copy{position:absolute;inset:0 0 auto;z-index:20;padding:max(96px,13svh) 20px 0;text-align:center;display:grid;justify-items:center;gap:clamp(14px,2.6svh,24px)}
 .copy h1{font-size:clamp(50px,min(8.4vw,12.5svh),124px);max-width:8.6em}
 .copy p{max-width:32em;font-size:clamp(17px,2.4svh,21px);line-height:1.4;letter-spacing:-.01em}
@@ -49,10 +49,15 @@ a{color:inherit}
 .ring{position:absolute;left:0;top:0;border:1.5px solid var(--line);border-radius:50%;z-index:1}
 #lap{position:absolute;z-index:10;left:calc(50% - var(--W)/2);top:calc(var(--hy) - var(--H));width:var(--W);height:var(--H);perspective:1800px;perspective-origin:50% 30%;transform-origin:50% 100%}
 #lid,#base{position:absolute;transform-style:preserve-3d}
+#gl{position:absolute;inset:0;z-index:10;pointer-events:none}
+#screen{position:absolute;left:0;top:0;z-index:11;transform-origin:0 0;visibility:hidden;background:#050608;padding:3px;overflow:hidden}
+#screen>div{container-type:size;height:100%}
+#screen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgb(255 255 255/.16),rgb(255 255 255/0) 32%)}
+.gl #lap{visibility:hidden}.gl #shade{display:none}
 #lid{inset:0;transform-origin:50% 100%;transform:rotateX(-107deg)}
-#lid>*{position:absolute;inset:0;border-radius:18px 18px 3px 3px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#lid>*{position:absolute;inset:0;border-radius:5.5% 5.5% 3px 3px/8% 8% 3px 3px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #front{background:#090b10;box-shadow:inset 0 0 0 1.5px #3b404a;padding:1.3%;container-type:size}
-#back{background:linear-gradient(165deg,#f4f5f7,#d3d7de);transform:rotateX(180deg);border-radius:3px 3px 18px 18px!important;display:grid;place-items:center;color:#98a1b1}
+#back{background:linear-gradient(165deg,#f4f5f7,#d3d7de);transform:rotateX(180deg);border-radius:3px 3px 5.5% 5.5%/3px 3px 8% 8%!important;display:grid;place-items:center;color:#98a1b1}
 #back svg{width:13%;height:auto}
 #base{left:0;right:0;top:100%;height:100%;transform-origin:50% 0;transform:rotateX(72deg);background:linear-gradient(#d5d9e0,#eef0f3);border-radius:3px 3px 26px 26px;border-bottom:9px solid #adb3bd;padding:4% 6% 0}
 .keys{height:52%;display:grid;gap:1.6% .7%;grid-template:repeat(5,1fr)/repeat(14,1fr)}
@@ -120,11 +125,11 @@ a{color:inherit}
 }
 .tile{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 10px;border-radius:99px;background:#fff;box-shadow:var(--lift);font-weight:500;font-size:16px;line-height:1;letter-spacing:-.01em;white-space:nowrap;will-change:transform;pointer-events:none}
 @media (max-aspect-ratio:4/5){
-#stage{--W:min(84vw,50svh);--H:calc(var(--W)*.98);--hy:68svh}
-#front .app{grid-template-columns:minmax(0,1fr)}#front .side,#front .full{display:none}#front .app main{padding:1.1em}
-#front .cards{grid-template-columns:1fr 1fr;grid-template-rows:1.2fr 1fr 1fr;gap:.7em}
-#front .card>span{padding:.75em .85em}#front .card strong{font-size:1.9em}#front .card .t .ic{font-size:.8em}#front .bars{display:none}
-.dash{font-size:max(3.1cqw,9.5px)}
+#stage{--W:min(88vw,60svh);--hy:66svh}
+#lapApp .app{grid-template-columns:minmax(0,1fr)}#lapApp .side,#lapApp .full,#lapApp .bars{display:none}#lapApp .app main{padding:1em;gap:.7em}
+#lapApp .cards{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:.6em}
+#lapApp .card>span{padding:.65em .75em}#lapApp .card strong{font-size:1.9em}#lapApp .card svg.ln{margin-top:0}
+.dash{font-size:max(2.9cqw,6px)}
 .tile{height:44px;padding:0 15px 0 8px;font-size:15px}.keys{height:44%}.keys i{border-radius:3px}
 }
 .still #story{height:auto}.still #stage{position:relative;height:auto;padding-bottom:70px}
@@ -404,10 +409,12 @@ let on=null;
 return{ready(r){if(r===on)return;on=r;lapEl.inert=!r;if(!r&&S.v&&!dlg.open){S.v=null;render()}}};
 })();
 </script>
+<script src="three.custom.js"></script>
+<script src="laptop3d.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),stage=$('stage'),story=$('story'),lap=$('lap'),lid=$('lid'),hero=$('hero'),shade=$('shade');
-const rings=[...document.querySelectorAll('.ring')],caps=[...document.querySelectorAll('.cap')],cards=[...document.querySelectorAll('#front .card')];
+const rings=[...document.querySelectorAll('.ring')],caps=[...document.querySelectorAll('.cap')],cards=[...document.querySelectorAll('#lapApp .card')];
 $('keys').innerHTML='<i></i>'.repeat(60)+'<i class="sp"></i>'+'<i></i>'.repeat(4);
 const I=window.ORBIT_ICONS;
 const T=[['Roblox','roblox'],['Discord','discord'],['GitHub','github'],['YouTube','youtube'],['Issues','issues'],['DevForum','forum']];
@@ -424,17 +431,31 @@ function mark(){
 addEventListener('scroll',mark,{passive:true});mark();
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const DOCK=[[0,0],[0,1],[1,0],[0,2],[1,2],[1,1]];
+const lap3=calm.matches?null:window.orbitLaptop?.(stage),screen3=document.createElement('div');
+if(lap3){document.documentElement.classList.add('gl');screen3.id='screen';stage.append(lap3.canvas,screen3);const d=document.createElement('div');d.append($('lapApp'));screen3.append(d)}
 let vw,vh,L,spots,sizes;
 function measure(){
   vw=stage.clientWidth;vh=stage.clientHeight;
   L={x:lap.offsetLeft,y:lap.offsetTop,w:lap.offsetWidth,h:lap.offsetHeight};
   spots=cards.map(c=>{let x=c.offsetWidth/2,y=c.offsetHeight/2,e=c;while(e&&e!==lap){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[L.x+x,L.y+y]});
   sizes=tiles.map(t=>[t.offsetWidth,t.offsetHeight]);
+  if(lap3){
+    /* the page inside the display keeps a comfortable size and is scaled onto the model */
+    lap3.resize();const w=vw<vh*.8?540:Math.round(lastW()*lap3.screen),h=Math.round(w*lap3.ratio);screen3.style.width=w+'px';screen3.style.height=h+'px';screen3.style.borderRadius=w*.012+'px';
+    spots=cards.map(c=>{let x=c.offsetWidth/2,y=c.offsetHeight/2,e=c;while(e&&e!==screen3){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[x/w,y/h]});
+  }
 }
 let cur=0,drift=0,last=0,on=true,raf=0;
 const target=()=>Math.min(1,Math.max(0,(scrollY-story.offsetTop)/((story.offsetHeight-vh)*.8)));
+const lastW=()=>Math.min(L.w*1.04,vw*.93);
+function draw3(p,open,zoom,tall){
+  const turn=ramp(p,.02,.32),w=mix(mix(L.w*(tall?.84:.575),L.w*(tall?.92:.9),open),lastW(),zoom),end=vh*(tall?.53:.53)+lastW()*lap3.lidH/2;
+  lap3.pose({w,x:vw/2,y:mix(mix(vh*(tall?.6:.64),L.y+L.h,open),end,zoom),pitch:mix(mix(tall?38:35,17,turn),11,zoom),yaw:mix(mix(-27,-9,turn),0,zoom),open:mix(0,mix(105,101,zoom),open)});
+  lap3.place(screen3);
+}
 function draw(p){
   const tall=vw<vh*.8,open=ramp(p,.05,.27),zoom=ramp(p,.78,.94),hinge=L.y+L.h;
+  if(lap3)draw3(p,open,zoom,tall);
   lid.style.transform=`rotateX(${mix(-107,0,open)}deg)`;
   const s1=Math.min(1.14,vw*.95/L.w),y0=vh*(tall?.62:.66)-hinge,y1=vh*.57+L.h*s1/2-hinge;
   lap.style.transform=`translateY(${mix(mix(y0,0,open),y1,zoom)}px) scale(${mix(mix(tall?.92:.74,1,open),s1,zoom)})`;
@@ -451,7 +472,7 @@ function draw(p){
     const f=ramp(p,.38+i*.05,.5+i*.05),a=i/6*Math.PI*2+.45+p*4.4+drift,z=Math.sin(a),[c,w]=DOCK[i];
     const dx=sides?(c?vw-L.x/2:L.x/2):vw*(.19+.31*(i%3)),dy=sides?L.y+L.h*(.2+.3*w):L.y-(i<3?80:32);
     const ox=mix(cx+Math.cos(a)*rx,dx,park),oy=mix(cy+z*ry,dy,park);
-    const x=mix(ox,spots[i][0],f),y=mix(oy,spots[i][1],f);
+    const spot=lap3?lap3.at(...spots[i]):spots[i],x=mix(ox,spot[0],f),y=mix(oy,spot[1],f);
     t.style.transform=`translate(${x-sizes[i][0]/2}px,${y-sizes[i][1]/2}px) scale(${mix(mix(.92+z*.08,sides?1:.86,park),.7,f)})`;
     t.style.zIndex=f>0?15:5;t.style.opacity=1-ramp(f,.86,1);inner[i].style.opacity=ramp(f,.8,1);
   });

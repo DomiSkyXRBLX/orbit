@@ -3,6 +3,8 @@
 Keep every project in orbit. Landing page for a planned project dashboard, made for Roblox developers first.
 
 - `index.html`: the whole page, including the clickable demo. Plain HTML, CSS and JavaScript, no build step.
+- `laptop3d.js`: the 3D laptop in the scroll animation, built entirely in code.
+- `three.custom.js`: a trimmed build of three.js 0.170 that draws it (MIT licence in `three-LICENSE.txt`).
 - `geist*.woff2`: the Geist font, served locally (licence in `geist-LICENSE.txt`).
 
 ## Run it
