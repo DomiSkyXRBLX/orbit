@@ -49,9 +49,9 @@ const cap=[['esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'
 const KZ=-D/2+.27,KW=14.5*U,by={},labels=[];
 rows.forEach((r,ri)=>{const tot=r.reduce((a,b)=>a+b),k=14.5/tot;let x=-KW/2;r.forEach((u,i)=>{const w=u*U*k;(by[w.toFixed(4)]??=[]).push([x+w/2,KZ+ri*RH]);labels.push([cap[ri][i]||'',x+w/2,KZ+ri*RH]);x+=w})});
 {const bed=flat(KW+.045,RH*6+.045,.05,new T.MeshStandardMaterial({color:'#aab0ba',metalness:.6,roughness:.6}),.0012,KZ+RH*2.5);body.add(bed)}
-for(const w in by){const g=slab(+w-.022,RH-.022,.022,.03,.006,2,5),m=new T.InstancedMesh(g,keyM,by[w].length),x=new T.Matrix4();by[w].forEach((q,i)=>m.setMatrixAt(i,x.makeTranslation(q[0],.0225,q[1])));m.frustumCulled=false;body.add(m)}
+for(const w in by){const g=slab(+w-.022,RH-.022,.009,.03,.0035,2,5),m=new T.InstancedMesh(g,keyM,by[w].length),x=new T.Matrix4();by[w].forEach((q,i)=>m.setMatrixAt(i,x.makeTranslation(q[0],.0095,q[1])));m.frustumCulled=false;body.add(m)}
 {const PX=640,tw=Math.round(KW*PX),th=Math.round(RH*6*PX),t=paint(tw,th,(c)=>{c.fillStyle='#e9edf4';c.textAlign='center';c.textBaseline='middle';labels.forEach(([s,x,z])=>{c.font=`500 ${s.length>1?25:38}px Geist,Arial,sans-serif`;c.fillText(s,(x+KW/2)*PX,(z-KZ+RH/2)*PX)})});
- const g=new T.PlaneGeometry(KW,RH*6);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,opacity:.85,depthWrite:false}));m.position.set(0,.0235,KZ+RH*2.5);body.add(m)}
+ const g=new T.PlaneGeometry(KW,RH*6);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,opacity:.85,depthWrite:false}));m.position.set(0,.0105,KZ+RH*2.5);body.add(m)}
 /* trackpad */
 const PZ=D/2-.42;
 body.add(flat(1.32,.72,.055,new T.MeshStandardMaterial({color:'#8e95a2',metalness:.6,roughness:.6}),.0011,PZ));
