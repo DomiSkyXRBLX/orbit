@@ -161,33 +161,52 @@ a{color:inherit}
 </section>
 
 <style>
-.vs{background:#fdfeff;padding:clamp(100px,12vw,170px) 20px clamp(20px,3vw,40px)}
-.vs>div{max-width:1120px;margin:auto}
-.vs h2{text-align:center}
-.vs .sub{font-size:21px;line-height:1.4;margin:22px auto 0;max-width:27em;text-align:center}
-.pair{display:grid;grid-template-columns:1fr 1.45fr;gap:20px;margin-top:clamp(36px,5vw,64px)}
-.pair>div{border-radius:36px;padding:32px;min-height:390px;display:flex;flex-direction:column}
-.pair h3{font-size:27px;line-height:1.1;letter-spacing:-.04em}
-.old{background:#eef1f6;color:#56637c}
-.old svg{width:100%;flex:1;min-height:120px;margin:22px 0}
-.old p{color:#56637c;font-size:17px}
-.new{background:linear-gradient(165deg,#1a4fce,#2f74f7);color:#fff;box-shadow:0 30px 60px -26px rgb(37 99 240/.75)}
-.new ul{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:10px}
-.new li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:20px;padding:14px 18px 14px 14px;font-size:15.5px;line-height:1.35}
-.new li .ic{font-size:23px}.new li b{display:block;font-weight:600;font-size:17.5px;letter-spacing:-.02em}.new li span+span{color:var(--soft)}.new li b+span{color:var(--soft)}
-@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.pair>div{min-height:0;padding:26px 20px 22px}.old svg{height:130px;flex:none}.vs h2,.vs .sub{text-align:left}}
+.vs{background:#fdfeff;padding-top:clamp(100px,12vw,170px)}
+.vs .hd{padding:0 20px;text-align:center}
+.vs .sub{font-size:21px;line-height:1.4;margin:22px auto 0;max-width:27em}
+#cmp{--p:45%;position:relative;height:min(78svh,640px);min-height:560px;margin-top:clamp(40px,5vw,70px);overflow:hidden;background:#e9edf3;color:#4c5970;user-select:none;-webkit-user-select:none}
+#cmp .lay{position:absolute;inset:0}
+#cmp .orb{clip-path:inset(0 0 0 var(--p));background:radial-gradient(70% 90% at 70% 110%,#3f86ff,transparent),linear-gradient(160deg,#0c1d45,#1a48b4);color:#fff}
+#cmp svg.cv{position:absolute;inset:0;width:100%;height:100%}
+#cmp h3{position:absolute;top:30px;font-size:24px;letter-spacing:-.035em}
+.ana h3{left:max(5vw,20px)}.orb h3{right:max(5vw,20px)}
+.say{position:absolute;bottom:clamp(34px,6svh,60px);font-weight:600;font-size:clamp(24px,2.9vw,42px);line-height:1.06;letter-spacing:-.045em;text-wrap:balance}
+.ana .say{left:max(5vw,20px);max-width:9.4em}
+.orb .say{right:max(5vw,20px);max-width:8.6em;text-align:right}
+.pin{position:absolute;left:var(--x);top:var(--y)}
+.pin>i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgb(140 190 255/.35),0 0 30px 6px rgb(120 180 255/.7)}
+.pin>div{position:absolute;left:var(--l,-30px);top:var(--t,28px);width:max-content;max-width:min(320px,52vw);display:flex;align-items:center;gap:13px;background:#fff;color:var(--soft);border-radius:20px;padding:13px 20px 13px 13px;font-size:15px;line-height:1.35;box-shadow:0 26px 44px -16px rgb(3 14 55/.75)}
+.pin b{display:block;font-weight:600;font-size:17px;letter-spacing:-.02em;color:var(--ink)}.pin .ic{font-size:23px}
+.p2{--l:26px;--t:-104px}.p3{--t:-108px}.p3>div{left:auto;right:max(28px - 24vw,-260px)}
+@media(max-width:1100px){.p1{--l:-90px}}
+#bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none;box-shadow:0 0 24px rgb(6 22 70/.35)}
+#bar span{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;box-shadow:0 14px 34px -8px rgb(6 22 70/.6)}
+#cmp input{position:absolute;top:0;left:-32px;width:calc(100% + 64px);height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+#cmp input::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:640px}#cmp input::-moz-range-thumb{width:64px;height:640px;border:0}
+#cmp input:focus-visible+#bar span{outline:4px solid #ffd25e;outline-offset:3px}
+@media(max-width:760px){
+.vs .hd{text-align:left}.vs .sub{margin-left:0}
+#cmp{--p:40%;height:620px}#cmp h3{top:22px;font-size:21px}
+.ana .say{max-width:34vw;font-size:21px}.orb .say{max-width:50vw;font-size:21px}
+.pin>div{width:51vw;max-width:none;padding:11px 12px 11px 11px;gap:10px;font-size:13.5px;border-radius:17px}.pin b{font-size:15px;line-height:1.2}.pin .ic{font-size:18px}
+.p1{--l:-17vw;--t:190px}.p1::before{content:"";position:absolute;left:-1px;top:0;width:2px;height:192px;background:rgb(200 224 255/.75)}.p1>div{width:32vw}.p1 .ic{display:none}.p2{--l:-7vw;--t:-118px}.p3{--t:-112px}.p3>div{right:-20vw}
+#bar span{width:54px;height:54px;margin:-27px}
+}
 </style>
-<section class="vs" aria-label="How Orbit differs from analytics"><div>
-<h2>Not another analytics tool.</h2>
-<p class="sub">Charts tell you how your game is doing. Orbit shows you what to work on next.</p>
-<div class="pair">
-<div class="old"><h3>Analytics</h3><svg viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C40 34 60 52 100 46S160 30 190 58 240 108 300 112" fill="none" stroke="#a3aec2" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><p>Players are down. Good luck finding out why.</p></div>
-<div class="new"><h3>Orbit</h3><ul>
-<li><span class="ic" data-i="discord"></span><div><b>Daily reward can't be claimed</b><span>Tower Tycoon, reported on Discord</span></div></li>
-<li><span class="ic" data-i="issues"></span><div><b>Crash on shift 4</b><span>Night Shift, urgent issue still open</span></div></li>
-<li><span class="ic" data-i="forum"></span><div><b>kestrel asked you a question</b><span>Tower Tycoon, new reply on DevForum</span></div></li>
-</ul></div>
-</div></div></section>
+<section class="vs" aria-label="How Orbit differs from analytics">
+<div class="hd"><h2>Not another analytics tool.</h2>
+<p class="sub">A chart shows you the drop. Orbit shows you what happened around it. Drag to compare.</p></div>
+<div id="cmp">
+<div class="lay ana"><svg class="cv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78V100H0z" fill="#dde3ec"/><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78" fill="none" stroke="#94a1b8" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h3>Analytics</h3><p class="say" style="color:inherit">Players are down. Good luck finding out why.</p></div>
+<div class="lay orb"><svg class="cv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78V100H0z" fill="#6aa8ff" opacity=".2"/><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78" fill="none" stroke="#a9cdff" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h3>Orbit</h3>
+<div class="pin p1" style="--x:24%;--y:38%"><i></i><div><span class="ic" data-i="github"></span><span><b>New reward system</b>Pushed by you, 6 h ago</span></div></div>
+<div class="pin p2" style="--x:52%;--y:34%"><i></i><div><span class="ic" data-i="discord"></span><span><b>Daily reward can't be claimed</b>First bug report, 4 h ago</span></div></div>
+<div class="pin p3" style="--x:76%;--y:70%"><i></i><div><span class="ic" data-i="issues"></span><span><b>Towers lost after rejoining</b>Urgent issue, still open</span></div></div>
+<p class="say" style="color:inherit">Now you know where to look.</p></div>
+<input id="cmpr" type="range" min="0" max="100" step="0.1" aria-label="Compare analytics with Orbit"><div id="bar" aria-hidden="true"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span></div>
+</div>
+<script>{const c=document.getElementById('cmp'),r=document.getElementById('cmpr');r.value=parseFloat(getComputedStyle(c).getPropertyValue('--p'));r.addEventListener('input',()=>c.style.setProperty('--p',Math.min(97,Math.max(3,+r.value))+'%'))}</script>
+</section>
 
 <style>
 #side{background:linear-gradient(#fdfeff,#eef6fe);padding:clamp(90px,11vw,150px) 20px}
