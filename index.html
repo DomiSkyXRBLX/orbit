@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit</title>
+<meta name="description" content="One calm screen for your Roblox games. Player counts, commits and bug reports that fill themselves in. Try the demo.">
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Geist;src:url(geist-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+</style>
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root{color-scheme:light;--ink:#13264a;--soft:#566684;--blue:#2563f0;--sky:#dcecfb;--line:rgb(37 99 240/.26);--glow:0 16px 30px -10px rgb(37 99 240/.5),inset 0 1px 0 rgb(255 255 255/.3);--lift:0 14px 32px -12px rgb(30 70 140/.28),0 1px 3px rgb(30 70 140/.08)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fdfeff;color:var(--ink);font:400 17px/1.5 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.cap{font-weight:600;line-height:1;letter-spacing:-.05em;text-wrap:balance}
+h2{font-size:clamp(46px,8.4vw,116px)}
+p{color:var(--soft);text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--blue);box-shadow:var(--glow);color:#fff;font:500 17px/1 Geist,"Helvetica Neue",Arial,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:hover{background:#1c56d8}.btn:active{transform:translateY(1px)}
+.ic{display:inline-grid;place-items:center;flex:none;width:1.9em;height:1.9em;border-radius:.58em;background:linear-gradient(rgb(255 255 255/.22),rgb(255 255 255/0)),var(--c);color:#fff}.ic svg{width:58%;height:58%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:50;top:12px;left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px;border-radius:99px;background:rgb(255 255 255/.97);box-shadow:0 18px 40px -16px rgb(20 55 125/.35),0 2px 6px rgb(20 55 125/.07),inset 0 0 0 1px rgb(37 99 240/.08)}
+.logo{justify-self:start;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;font-weight:600;font-size:21px;letter-spacing:-.03em;text-decoration:none;border-radius:99px}
+.links{display:flex;gap:2px}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 17px;border-radius:99px;font-weight:500;font-size:15.5px;letter-spacing:-.01em;color:var(--soft);text-decoration:none;transition:background .2s,color .2s}
+.links a:hover{color:var(--ink)}.links a[aria-current]{background:#e6f0fe;color:var(--blue)}
+.nav .btn{justify-self:end;min-height:44px;padding:0 20px;font-size:15.5px;box-shadow:0 8px 16px -6px rgb(37 99 240/.55),inset 0 1px 0 rgb(255 255 255/.3)}
+.stop{position:absolute;top:32%}
+@media(max-width:700px){.nav{grid-template-columns:1fr auto}.links{display:none}}
+#story{height:510vh;position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#fdfeff 22%,#d5e8fd 78%,#b7d6fb);--W:min(84vw,90svh,100vw - 300px);--H:calc(var(--W)*.625);--hy:78svh}
+.copy{position:absolute;inset:0 0 auto;z-index:20;padding:max(96px,13svh) 20px 0;text-align:center;display:grid;justify-items:center;gap:clamp(14px,2.6svh,24px)}
+.copy h1{font-size:clamp(50px,min(8.4vw,12.5svh),124px);max-width:8.6em}
+.copy p{max-width:32em;font-size:clamp(17px,2.4svh,21px);line-height:1.4;letter-spacing:-.01em}
+.cap{pointer-events:none;position:absolute;z-index:20;inset:max(86px,10.4svh) 18px auto;text-align:center;opacity:0;color:var(--ink);font-size:clamp(38px,min(6vw,8svh),76px)}
+.planet{position:absolute;left:50%;width:max(190vw,1500px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:linear-gradient(#5a9bff,#2563f0 9%,#133a9c 24%);box-shadow:0 -10px 70px rgb(70 140 255/.55),inset 0 5px 0 rgb(255 255 255/.5),inset 0 34px 70px rgb(170 210 255/.55)}
+#stage .planet{top:86svh;z-index:0}
+.ring{position:absolute;left:0;top:0;border:1.5px solid var(--line);border-radius:50%;z-index:1}
+#lap{position:absolute;z-index:10;left:calc(50% - var(--W)/2);top:calc(var(--hy) - var(--H));width:var(--W);height:var(--H);perspective:1800px;perspective-origin:50% 30%;transform-origin:50% 100%}
+#lid,#base{position:absolute;transform-style:preserve-3d}
+#lid{inset:0;transform-origin:50% 100%;transform:rotateX(-107deg)}
+#lid>*{position:absolute;inset:0;border-radius:18px 18px 3px 3px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#front{background:#090b10;box-shadow:inset 0 0 0 1.5px #3b404a;padding:1.3%;container-type:size}
+#back{background:linear-gradient(165deg,#f4f5f7,#d3d7de);transform:rotateX(180deg);border-radius:3px 3px 18px 18px!important;display:grid;place-items:center;color:#98a1b1}
+#back svg{width:13%;height:auto}
+#base{left:0;right:0;top:100%;height:100%;transform-origin:50% 0;transform:rotateX(72deg);background:linear-gradient(#d5d9e0,#eef0f3);border-radius:3px 3px 26px 26px;border-bottom:9px solid #adb3bd;padding:4% 6% 0}
+.keys{height:52%;display:grid;gap:1.6% .7%;grid-template:repeat(5,1fr)/repeat(14,1fr)}
+.keys i{background:#14171d;border-radius:5px}
+.keys .sp{grid-column:span 6}
+.pad{width:38%;height:36%;margin:3% auto 0;border-radius:12px;background:#e3e6eb;box-shadow:inset 0 0 0 1px #c6cbd4}
+#shade{position:absolute;z-index:2;left:calc(50% - var(--W)*.6);width:calc(var(--W)*1.2);top:80svh;height:18svh;background:radial-gradient(closest-side,rgb(8 30 90/.5),rgb(8 30 90/0))}
+.dash{height:100%;border-radius:10px;overflow:hidden;font-size:max(1.72cqw,9.5px)}
+.app{height:100%;display:grid;grid-template-columns:13em minmax(0,1fr);background:#eef5fe;color:var(--ink);line-height:1.35;text-align:left;letter-spacing:-.005em}
+.app button{font:inherit;color:inherit;letter-spacing:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.app button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app .side{background:linear-gradient(170deg,#0c1c42,#173775);color:#fff;padding:1.3em .8em;display:flex;flex-direction:column;gap:.35em}
+.app .brand{display:flex;align-items:center;gap:.55em;font-weight:600;font-size:1.25em;letter-spacing:-.03em;padding:0 .4em .8em}.app .brand svg{width:1.35em;height:1.35em}
+.app .pj{display:flex;align-items:center;gap:.7em;width:100%;padding:.55em;border-radius:.95em;line-height:1.25}
+.app .pj:hover{background:rgb(255 255 255/.08)}.app .pj[aria-current]{background:rgb(255 255 255/.16)}
+.app .pj>span:first-child{flex:none;width:2.5em;height:2.5em;border-radius:.7em;overflow:hidden}.app .pj svg{display:block;width:100%;height:100%}
+.app .pj b{display:block;font-weight:600}.app .pj small{font-size:.86em;color:#b9cdf3}
+.app .ex{margin-top:auto;padding:0 .5em;font-size:.86em;color:#b9cdf3}
+.app main{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1em;padding:1.3em 1.3em 1.4em}
+.app .top{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.app .top b{display:block;font-weight:600;font-size:1.75em;line-height:1.1;letter-spacing:-.045em}.app .top span{color:var(--soft)}
+.app .full{flex:none;background:#fff;border-radius:9em;padding:.6em 1.1em;font-weight:500;color:#1c56d8;box-shadow:0 .4em 1em -.4em rgb(30 70 140/.35)}
+.app .full:hover{background:#e3eefe}
+.cards{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-template-rows:1.15fr 1fr;gap:.85em}
+.app .card{position:relative;display:block;border-radius:1.15em;background:#dfeafa}
+.card>span{position:absolute;inset:0;border-radius:inherit;padding:1em 1.05em;background:#fff;display:flex;flex-direction:column;overflow:hidden;opacity:0;box-shadow:0 .7em 1.5em -.9em rgb(30 70 140/.45);transition:box-shadow .15s}
+.card:hover>span{box-shadow:0 0 0 .15em rgb(37 99 240/.45),0 .9em 1.8em -.8em rgb(30 70 140/.5)}
+.big .card>span{opacity:1}
+.card .t{display:flex;align-items:center;gap:.55em;font-weight:500}.card .t .ic{font-size:.92em}
+.card strong{font-weight:600;font-size:2.6em;line-height:1.15;letter-spacing:-.05em}
+.card .sub{color:var(--soft)}.card .up{color:#0b7a5c;font-weight:500}.card .bad{color:#c22b32;font-weight:500}
+.card svg.ln{flex:1;width:100%;min-height:0;margin-top:.5em}
+.bars{display:flex;align-items:flex-end;gap:6%;flex:1;margin-top:.7em;min-height:0}.bars i{flex:1;height:var(--h);border-radius:.35em;background:#d3e4fc}.bars i:last-child{background:var(--blue)}
+.dv{position:absolute;inset:0;padding:1.3em 1.3em 0;background:#eef5fe;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1em}
+.dv .hd{display:flex;align-items:center;gap:.8em}.dv .hd .ic{font-size:1.15em}
+.dv .hd b{display:block;font-weight:600;font-size:1.45em;letter-spacing:-.04em;line-height:1.1}.dv .hd small{font-size:1em;color:var(--soft)}
+.app .bk{flex:none;width:2.7em;height:2.7em;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 .4em 1em -.4em rgb(30 70 140/.35)}.bk svg{width:1.2em}
+.app .bk:hover{background:#e3eefe}
+.seg{margin-left:auto;display:flex;background:#dbe8fa;border-radius:9em;padding:.2em}.app .seg button{padding:.45em 1em;border-radius:9em;font-weight:500}.app .seg [aria-pressed=true]{background:#fff;color:#1c56d8}
+.ls{overflow:auto;display:grid;align-content:start;gap:.55em;padding:.2em .2em 1.3em;margin:-.2em}
+.app .it{display:flex;align-items:center;gap:.9em;width:100%;background:#fff;border-radius:1em;padding:.75em 1em;box-shadow:0 .4em 1em -.7em rgb(30 70 140/.4)}
+.it>.tx{flex:1}.it b{display:block;font-weight:600}.it small{font-size:.93em;color:var(--soft)}
+.app .act{flex:none;border-radius:9em;padding:.5em 1em;background:var(--blue);color:#fff;font-weight:500}.app .act:hover{background:#1c56d8}
+.app .act[disabled]{background:#dff3eb;color:#0b6b51;cursor:default}
+.app button.it:hover{background:#f7fbff}
+.ck{flex:none;width:1.6em;height:1.6em;border-radius:.5em;border:.14em solid #8fa6cb;display:grid;place-items:center;color:transparent}.ck svg{width:1em}
+.it[aria-checked=true] .ck{background:var(--blue);border-color:var(--blue);color:#fff}.it[aria-checked=true] b{text-decoration:line-through;color:var(--soft)}
+.urg{flex:none;border-radius:9em;padding:.25em .8em;background:#fde6e6;color:#a81f28;font-weight:500;font-size:.93em}
+.mo{display:block;margin-top:.5em;padding:.7em .9em;border-radius:.7em;background:#eef5fe;color:var(--ink);font-size:1em}
+.gr{position:relative;background:#fff;border-radius:1.15em;padding:1.1em 0 0;margin-bottom:1.3em;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:15em;overflow:hidden;box-shadow:0 .4em 1em -.7em rgb(30 70 140/.4)}
+.gr .fx{display:flex;gap:2.4em;padding:0 1.3em}.gr .fx b{display:block;font-weight:600;font-size:1.9em;line-height:1.1;letter-spacing:-.045em}.gr .fx span{color:var(--soft)}
+.pl{position:relative;margin-top:1em;touch-action:pan-y;cursor:crosshair}.pl svg{position:absolute;inset:0;width:100%;height:100%}
+.pl i{position:absolute;top:0;bottom:0;width:.12em;background:#9dbdf5;pointer-events:none}.pl u{position:absolute;width:.9em;height:.9em;margin:-.45em;border-radius:50%;background:var(--blue);border:.2em solid #fff;box-shadow:0 0 0 .1em var(--blue);pointer-events:none;box-sizing:content-box}
+.pl em{position:absolute;top:0;font-style:normal;font-weight:500;background:var(--ink);color:#fff;border-radius:.6em;padding:.35em .75em;white-space:nowrap;pointer-events:none}
+.split{display:grid;grid-template-rows:minmax(12em,1fr) auto;gap:.8em;overflow:auto;padding-bottom:1.3em}.split .gr{margin:0;min-height:12em}
+#demo{width:min(1180px,100vw - 32px);height:min(760px,100vh - 32px);height:min(760px,100dvh - 32px);max-width:none;max-height:none;padding:0;border:0;border-radius:26px;overflow:hidden;background:#eef5fe;box-shadow:0 50px 120px -30px rgb(5 20 70/.7)}
+#demo::backdrop{background:rgb(9 22 56/.62)}#demo .app{font-size:16px}
+.try{margin-top:16px;pointer-events:auto;letter-spacing:0}
+@media(max-width:760px){
+#demo{width:100vw;height:100vh;height:100dvh;border-radius:0}
+.big.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.big.app .side{flex-direction:row;align-items:center;overflow-x:auto;padding:.7em;scrollbar-width:none}.big.app .brand,.big.app .ex{display:none}
+.big.app .pj{width:auto;flex:none;padding:.45em .9em .45em .45em}.big.app .pj small{display:none}
+.big .cards{grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr 1fr}.big .card strong{font-size:2.1em}.big .card>span{padding:.9em}
+}
+.tile{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 10px;border-radius:99px;background:#fff;box-shadow:var(--lift);font-weight:500;font-size:16px;line-height:1;letter-spacing:-.01em;white-space:nowrap;will-change:transform;pointer-events:none}
+@media (max-aspect-ratio:4/5){
+#stage{--W:min(84vw,50svh);--H:calc(var(--W)*.98);--hy:68svh}
+#front .app{grid-template-columns:minmax(0,1fr)}#front .side,#front .full{display:none}#front .app main{padding:1.1em}
+#front .cards{grid-template-columns:1fr 1fr;grid-template-rows:1.2fr 1fr 1fr;gap:.7em}
+#front .card>span{padding:.75em .85em}#front .card strong{font-size:1.9em}#front .card .t .ic{font-size:.8em}#front .bars{display:none}
+.dash{font-size:max(3.1cqw,9.5px)}
+.tile{height:44px;padding:0 15px 0 8px;font-size:15px}.keys{height:44%}.keys i{border-radius:3px}
+}
+.still #story{height:auto}.still #stage{position:relative;height:auto;padding-bottom:70px}
+.still .copy{position:relative}.still #lap{position:relative;left:auto;top:auto;margin:48px auto 0}
+.still #base,.still #back,.still .ring,.still .planet,.still #shade,.still .tile,.still .cap{display:none}
+</style>
+<nav class="nav" aria-label="Main">
+<a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="none" stroke="#2563f0" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="#2563f0"/><circle cx="31" cy="9" r="6" fill="#2563f0" stroke="#fdfeff" stroke-width="3"/></svg>Orbit</a>
+<div class="links"><a href="#how">How it works</a><a href="#side">Features</a><a href="#connect">Accounts</a></div>
+<button class="btn" type="button" data-demo>Try the demo</button>
+</nav>
+<main id="top">
+<section id="story" aria-label="What Orbit does">
+<span class="stop" id="how"></span>
+<div id="stage">
+<div class="copy" id="hero">
+<h1>Keep every project in orbit.</h1>
+<p>One calm screen for your Roblox games.</p>
+<button class="btn" type="button" data-demo>Try the demo</button>
+</div>
+<p class="cap">Too many tabs.</p>
+<p class="cap">Pulled together.</p>
+<p class="cap">Go on, click around.</p>
+<div class="planet"></div><div class="ring"></div><div class="ring"></div><div id="shade"></div>
+<div id="lap">
+<div id="base" aria-hidden="true"><div class="keys" id="keys"></div><div class="pad"></div></div>
+<div id="lid">
+<div id="front"><div class="dash" id="lapApp"></div></div>
+<div id="back" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="currentColor"/><circle cx="31" cy="9" r="6" fill="currentColor" stroke="#e6e8ec" stroke-width="3"/></svg></div>
+</div>
+</div>
+<div id="tiles" aria-hidden="true"></div>
+</div>
+</section>
+
+<style>
+#side{background:linear-gradient(#fdfeff,#eef6fe);padding:clamp(90px,11vw,150px) 20px}
+#track{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lead{grid-column:1/-1;margin-bottom:clamp(24px,3.5vw,48px);text-align:center;display:grid;justify-items:center}
+.lead p{font-size:21px;line-height:1.4;margin-top:22px;max-width:26em}
+.f{position:relative;isolation:isolate;overflow:hidden;height:520px;border-radius:36px;padding:34px 34px 0}
+.f h3{font-size:36px;line-height:1.04;letter-spacing:-.045em;margin-bottom:10px}
+.f>p{font-size:17px;line-height:1.4;max-width:19em;color:inherit;opacity:.85}
+.v{position:absolute;z-index:-1;inset:178px 0 0}
+.f1{background:radial-gradient(90% 60% at 80% 105%,#8cc4ff,transparent),linear-gradient(165deg,#1a4fce,#2f74f7);color:#fff}.f1>p{opacity:1}
+.f2{background:linear-gradient(#e6f1fe,#bfdcfc)}
+.f3{background:radial-gradient(80% 60% at 75% 70%,#24509f,transparent),linear-gradient(165deg,#0b1a3c,#142d5f);color:#fff}
+.f4{background:radial-gradient(70% 60% at 50% 78%,#fff,transparent),linear-gradient(#e6f1fe,#c9e1fd)}
+.feed{position:absolute;left:34px;right:-40px;top:26px;bottom:-30px;border-radius:28px;background:rgb(255 255 255/.2);box-shadow:inset 0 0 0 1px rgb(255 255 255/.3),0 30px 60px -20px rgb(4 22 90/.6);padding:14px;display:grid;align-content:start;gap:10px}
+.feed div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:13px;background:#fff;color:var(--ink);border-radius:19px;padding:13px 50px 13px 13px;font-size:14.5px;line-height:1.3}
+.feed .ic{grid-row:span 2;font-size:23px}.feed b{font-weight:600;font-size:16.5px;letter-spacing:-.02em}.feed em{font-style:normal;color:var(--soft);font-size:13.5px}.feed div>span:last-child{grid-column:2/4;color:var(--soft)}
+.feed div:first-child{margin-left:-34px;margin-right:36px;padding-right:20px;box-shadow:0 22px 40px -14px rgb(4 22 90/.65)}
+.proj{position:absolute;width:250px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 30px 50px -18px rgb(20 62 140/.5);font-size:14.5px;line-height:1.35;color:var(--soft)}
+.proj svg{display:block;width:100%;height:auto}.proj div{padding:14px 18px 40px}.proj b{display:block;font-weight:600;font-size:20px;letter-spacing:-.035em;color:var(--ink)}
+.proj:not(:last-child) svg{height:218px}.proj:nth-child(1){left:-24px;top:74px;transform:rotate(-9deg)}.proj:nth-child(2){right:-24px;top:74px;transform:rotate(9deg)}.proj:nth-child(3){left:50%;top:22px;width:270px;margin-left:-135px}
+.gain{position:absolute;left:34px;top:4px;font-weight:600;font-size:104px;line-height:1;letter-spacing:-.07em}
+.gain span{display:block;font-weight:400;font-size:16px;letter-spacing:0;line-height:1.3;color:#bcd3f8;margin-top:4px}
+.chart{position:absolute;left:0;bottom:0;width:100%;height:58%}
+.peak{position:absolute;right:13.8%;bottom:calc(58% * .8);width:18px;height:18px;margin:0 -9px -9px 0;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgb(110 170 255/.4),0 0 34px 8px rgb(110 170 255/.8)}
+.hub{position:absolute;left:50%;top:47%;width:0;height:0;transform:scale(.92)}
+.hub i{position:absolute;border:1.5px solid rgb(37 99 240/.28);border-radius:50%;width:var(--d);height:var(--d);left:calc(var(--d)/-2);top:calc(var(--d)/-2)}
+.hub .core{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 20px 44px -12px rgb(37 99 240/.6)}
+.hub .ic{position:absolute;font-size:33px;left:calc(var(--x) - .95em);top:calc(var(--y) - .95em);box-shadow:0 18px 28px -12px var(--c),inset 0 1px 0 rgb(255 255 255/.35)}
+@media(max-width:760px){#track{grid-template-columns:minmax(0,1fr);gap:16px}.lead{text-align:left;justify-items:start}.f{height:510px}.hub{top:47%;transform:scale(.84)}.f h3{font-size:33px}.f2 h3{letter-spacing:-.055em}}
+</style>
+<section id="side" aria-label="Features"><div id="pin"><div id="track">
+<div class="lead"><h2>Nothing to fill in.</h2><p>Connect your accounts once. Orbit does the checking.</p></div>
+<article class="f f1"><h3>Updates itself</h3><p>Commits, bugs and player counts arrive on their own.</p>
+<div class="v" aria-hidden="true"><div class="feed"><div><span class="ic" data-i="github"></span><b>Fix shop button</b><em>now</em><span>New commit on main</span></div><div><span class="ic" data-i="discord"></span><b>Can't claim reward</b><em>9 min</em><span>Reported by 3 players</span></div><div><span class="ic" data-i="roblox"></span><b>Best day this week</b><em>1 h</em><span>1,284 playing</span></div><div><span class="ic" data-i="youtube"></span><b>Trailer is climbing</b><em>3 h</em><span>8.4k views</span></div></div></div></article>
+<article class="f f2"><h3>One card per project</h3><p>What happened last and what's still open.</p>
+<div class="v" aria-hidden="true"><div class="proj"><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 270 130" aria-hidden="true"><rect width="270" height="130" fill="#c9f0dc"/><path d="M0 84q70-40 140-10t130-8v64H0z" fill="#6fd0a0"/><path d="M0 106q80-24 270 0v24H0z" fill="#35ac78"/><circle cx="66" cy="62" r="24" fill="#219766"/><path d="M62 80h8v30h-8z" fill="#7a5237"/><path d="M182 96a20 16 0 0140 0v14h-40z" fill="#fff"/><path d="M184 88l4-15 9 9zM220 88l-4-15-9 9z" fill="#fff"/><circle cx="195" cy="96" r="2.500" fill="#13264a"/><circle cx="209" cy="96" r="2.500" fill="#13264a"/></svg></div><div class="proj"><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 270 130" aria-hidden="true"><rect width="270" height="130" fill="#1b2350"/><circle cx="206" cy="36" r="18" fill="#f4e9b8"/><circle cx="198" cy="31" r="16" fill="#1b2350"/><path d="M0 130V74h44V52h50v78z" fill="#323d80"/><path d="M94 130V66h62v64zM156 130V84h114v46z" fill="#414d9c"/><path d="M54 62h10v10H54zM74 62h10v10H74zM54 84h10v10H54zM108 78h12v12h-12zM132 78h12v12h-12zM176 96h12v12h-12zM204 96h12v12h-12zM232 96h12v12h-12z" fill="#ffd66b"/></svg></div><div class="proj"><svg viewBox="0 0 270 130" aria-hidden="true"><rect width="270" height="130" fill="#78b7ff"/><circle cx="208" cy="40" r="22" fill="#fff3c4"/><path d="M0 96q50-30 110-10t160-14v58H0z" fill="#4c93f2"/><path d="M96 130V52h22V34h34v18h22v78z" fill="#fff"/><path d="M152 34v18h22v78h-24V34z" fill="#cfe0fb"/><path d="M106 64h12v12h-12zM128 46h12v12h-12zM128 68h12v12h-12zM106 88h12v12h-12zM128 90h12v12h-12z" fill="#2563f0"/><path d="M135 34V12l22 7-22 7" fill="#f2584a"/><path d="M0 116q70-16 140-4t130-4v22H0z" fill="#2f74e8"/></svg><div><b>Tower Tycoon</b>1,284 playing now<br>7 issues open</div></div></div></article>
+<article class="f f3"><h3>Only what's new</h3><p>Back after a week? Catch up in a minute.</p>
+<div class="v" aria-hidden="true"><div class="gain">+212<span>players since your last visit</span></div><svg class="chart" viewBox="0 0 450 230" preserveAspectRatio="none"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a9dff" stop-opacity=".65"/><stop offset="1" stop-color="#5a9dff" stop-opacity="0"/></linearGradient></defs><path d="M0 190C50 180 70 150 120 158S190 140 230 118 300 110 330 76 370 46 388 46 430 58 450 50V230H0z" fill="url(#fade)"/><path d="M0 190C50 180 70 150 120 158S190 140 230 118 300 110 330 76 370 46 388 46 430 58 450 50" fill="none" stroke="#9cc6ff" stroke-width="4" vector-effect="non-scaling-stroke"/></svg><div class="peak"></div></div></article>
+<article class="f f4"><h3>Keep your tools</h3><p>Orbit replaces the searching, not the apps you like.</p>
+<div class="v" aria-hidden="true"><div class="hub"><i style="--d:270px"></i><i style="--d:390px"></i><div class="core"><svg width="50" height="50" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="none" stroke="#2563f0" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="#2563f0"/><circle cx="31" cy="9" r="6" fill="#2563f0" stroke="#fff" stroke-width="3"/></svg></div><span class="ic" data-i="discord" style="--x:-117px;--y:-68px"></span><span class="ic" data-i="roblox" style="--x:117px;--y:-68px"></span><span class="ic" data-i="youtube" style="--x:-128px;--y:92px"></span><span class="ic" data-i="forum" style="--x:136px;--y:80px"></span><span class="ic" data-i="github" style="--x:0px;--y:135px"></span></div></div></article>
+</div></div></section>
+
+<style>
+.space{position:relative;overflow:hidden;color:#fff;text-align:center;padding:clamp(84px,8vw,112px) 20px 0;background:radial-gradient(120% 90% at 50% 105%,#3f86ff,#1c4fc4 32%,#0e2558 68%,#0a1a3f)}
+.space p{color:#c9dcfb;font-size:21px;line-height:1.4;margin-top:22px}
+.sky{position:relative;list-style:none;margin:clamp(20px,3vw,40px) auto 0;padding:0;max-width:1240px;height:480px}
+.sky::before,.sky::after{content:"";position:absolute;left:8%;right:8%;top:24%;height:152%;border:1.5px solid rgb(190 215 255/.3);border-radius:50%}
+.sky::after{left:25%;right:25%;top:56%;height:88%}
+.sky li:not(.flow){position:absolute;z-index:1;left:var(--x);top:var(--y);width:190px;margin-left:-95px;display:grid;justify-items:center;font-size:15px;color:#d3e2fc}
+.sky b{font-weight:600;font-size:20px;letter-spacing:-.03em;color:#fff;margin-top:12px}
+.sky .ic{font-size:39px;box-shadow:0 18px 34px -10px rgb(3 12 45/.75),inset 0 1px 0 rgb(255 255 255/.4)}
+.sun{position:absolute;left:50%;bottom:-150px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:linear-gradient(#fff,#cfe3ff 60%);box-shadow:0 0 110px rgb(190 220 255/.75);display:grid;justify-items:center;padding-top:46px}
+.flow{position:absolute;left:0;top:0;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 14px 3px rgb(160 205 255/.9);opacity:0;pointer-events:none}
+@media(max-width:900px){.flow{display:none}.space{padding-bottom:56px}.space>p{font-size:18px}.sky{height:auto;display:grid;gap:10px;margin-top:38px;max-width:460px}.sky::before,.sky::after,.sun{display:none}.sky li:not(.flow){position:static;width:auto;margin:0;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:16px;align-items:center;background:rgb(255 255 255/.1);border-radius:24px;padding:14px}.sky .ic{grid-row:span 2;font-size:28px}.sky b{margin:0;align-self:end;line-height:1.2}.sky li>span:last-child{align-self:start}}
+</style>
+<section id="connect"><div class="space">
+<h2>Connect what you use.</h2>
+<p>Five accounts planned for the first version.</p>
+<ul class="sky"><li style="--x:11%;--y:63%"><span class="ic" data-i="roblox"></span><b>Roblox</b><span>Players and visits</span></li><li style="--x:21%;--y:37%"><span class="ic" data-i="discord"></span><b>Discord</b><span>Bug reports</span></li><li style="--x:50%;--y:16%"><span class="ic" data-i="github"></span><b>GitHub</b><span>Commits and issues</span></li><li style="--x:79%;--y:37%"><span class="ic" data-i="youtube"></span><b>YouTube</b><span>Views and comments</span></li><li style="--x:89%;--y:63%"><span class="ic" data-i="forum"></span><b>DevForum</b><span>Replies to your posts</span></li></ul>
+<div class="sun" aria-hidden="true"><svg width="84" height="84" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="none" stroke="#2563f0" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="#2563f0"/><circle cx="31" cy="9" r="6" fill="#2563f0" stroke="#fbfdff" stroke-width="3"/></svg></div>
+</div></section>
+
+<style>
+.join{position:relative;overflow:hidden;text-align:center;min-height:100svh;display:grid;align-content:center;justify-items:center;padding:110px 20px 34svh;background:linear-gradient(#fdfeff 25%,#cfe4fd)}.join>*{position:relative;z-index:1}.join .planet{position:absolute;z-index:0;top:80%}
+.join p{font-size:21px;line-height:1.4;margin-top:24px;max-width:26em}
+.join .btn{margin-top:34px}
+footer a{display:inline-block;padding:10px 8px;color:#fff}
+footer{position:relative;z-index:2;margin-top:-76px;min-height:76px;color:#e3edff;font-size:14px;text-align:center;padding:0 20px 24px}
+</style>
+<section class="join" id="end"><div class="planet" aria-hidden="true"></div>
+<h2>See it for yourself.</h2>
+<p>Orbit is still being built. Click through the demo to see where it's going.</p>
+<button class="btn" type="button" data-demo>Try the demo</button>
+</section>
+</main>
+<dialog id="demo" aria-label="Orbit demo with example data"><div id="bigApp" style="height:100%"></div></dialog>
+<footer>Orbit is still being built. Projects and numbers shown are examples. Not affiliated with Roblox Corporation.</footer>
+
+<script>
+/* Demo dashboard: one state, shown in the laptop and in the large view. All data is made up. */
+window.ORBIT_ICONS={roblox:['#1d2433','M7 8h10a4 4 0 014 4l1 4a2 2 0 01-4 1l-2-2H8l-2 2a2 2 0 01-4-1l1-4a4 4 0 014-4zM8 10v3M6.500 11.500h3M16 11.500h.01'],discord:['#5865f2','M4 5h16v11H11l-5 4v-4H4z'],github:['#24292f','M6 8v8M6 8a2 2 0 100-4 2 2 0 000 4zM6 20a2 2 0 100-4 2 2 0 000 4zM18 10a2 2 0 100-4 2 2 0 000 4zM18 10c0 4-8 3-12 6'],youtube:['#e8323c','M3 7h12v10H3zM15 11l6-3v8l-6-3'],issues:['#0f9d78','M5 12l4 4L19 6'],forum:['#2563f0','M4 6h16M4 12h16M4 18h9']};
+window.orbitDemo=(()=>{
+const I=window.ORBIT_ICONS,[garden,night,tower]=[...document.querySelectorAll('.proj svg')].map(s=>{const c=s.cloneNode(true);c.setAttribute('preserveAspectRatio','xMidYMid slice');return c.outerHTML});
+const G=[
+{name:'Tower Tycoon',cover:tower,play:1284,avg:'+8%',week:[902,948,911,1020,1104,1232,1284],
+ discord:[['Can\'t claim daily reward','mira_builds','9 min'],['Shop button does nothing on mobile','juno77','42 min'],['Elevator clips through floor 12','pixelotto','2 h'],['Lost my tower after rejoining','kestrel','3 h'],['Music keeps playing when muted','noor.dev','5 h'],['Typo in the rebirth menu','tobi_rbx','8 h']],
+ git:[['Fix shop button on mobile','you','4 min',['ShopController.lua','ShopButton.lua']],['Add floor 40 to 45','mira_builds','1 h',['FloorData.lua','ElevatorService.lua']],['Save towers every 60 seconds','you','3 h',['SaveService.lua']],['New rebirth sound','juno77','5 h',['SoundLibrary.lua']],['Clean up old UI code','you','6 h',['MainMenu.lua','Theme.lua','Icons.lua']]],
+ yt:['Update 3 trailer','8.4k',[1.1,2.3,3.6,4.9,6.4,7.5,8.4],[['Floor 40 looks insane','rexplays'],['When does this come out?','lumi'],['The music goes hard','ottokart']]],
+ issues:[['Daily reward can\'t be claimed',1],['Towers lost after rejoining',1],['Elevator clips through floor 12',0],['Mute setting not saved',0],['Balance floor 30 prices',0],['Add tutorial skip',0],['Fix rebirth typo',0]],
+ forum:[['How we made endless towers','kestrel','Great write-up. How do you handle saving 200 floors?','1 h'],['How we made endless towers','noor.dev','Would love to see the elevator code.','4 h'],['Looking for a builder','brickmara','Sent you a message with my portfolio.','yesterday']]},
+{name:'Night Shift',cover:night,play:316,avg:'-4%',week:[388,371,352,360,341,329,316],
+ discord:[['Monster stuck in the vent','hollowfox','20 min'],['Flashlight drains when paused','sam_ow','1 h'],['Game crashes on shift 4','vex','2 h'],['Can\'t hear footsteps','lumi','6 h']],
+ git:[['Fix vent pathfinding','you','35 min',['MonsterAI.lua']],['Darker hallway lighting','sam_ow','2 h',['Lighting.lua']]],
+ yt:['Night Shift teaser','2.1k',[.4,.8,1.1,1.4,1.7,1.9,2.1],[['Jumped so hard at 0:42','vex'],['More like this please','hollowfox']]],
+ issues:[['Crash on shift 4',1],['Monster stuck in vent',1],['Flashlight drains when paused',1],['Players spawn inside walls',1],['Louder footsteps',0]],
+ forum:[['Horror lighting tips','emberly','Try lowering ambient light instead of adding fog.','3 h']]},
+{name:'Pet Garden',cover:garden,play:58,avg:'+1%',week:[55,52,60,57,54,57,58],
+ discord:[['Bunny walks backwards','clover_','1 day']],
+ git:[['Add tulip seeds','you','6 days',['SeedData.lua']]],
+ yt:['First look','640',[310,400,460,510,560,600,640],[['So cute','clover_']]],
+ issues:[['Bunny walks backwards',0],['Winter event idea',0],['More pet colours',0]],
+ forum:[['Feedback on my garden game','fernanda','The planting loop feels really nice.','4 days']]}];
+G.forEach(g=>{g.issues=g.issues.map(([t,u])=>({t,u,done:false}));g.made={};
+ g.day=Array.from({length:24},(_,i)=>i===23?g.play:Math.round(g.play*(.74+.25*Math.sin((i-17)/24*6.283)+.012*Math.sin(i*1.9))))});
+const S={g:0,v:null,range:'day',open:null},roots=[];
+const svg=(p,w=2.4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+const ic=n=>`<span class="ic" style="--c:${I[n][0]}" aria-hidden="true">${svg(I[n][1],2.2)}</span>`;
+const nf=n=>n.toLocaleString('en-US'),left=g=>g.issues.filter(i=>!i.done),urg=g=>left(g).filter(i=>i.u).length,s=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const bars=a=>{const m=Math.max(...a);return`<span class="bars" aria-hidden="true">${a.map(x=>`<i style="--h:${Math.max(12,x/m*100)}%"></i>`).join('')}</span>`};
+function line(a,fill=true){const lo=Math.min(...a),hi=Math.max(...a),d=hi-lo||1,p=a.map((v,i)=>[i/(a.length-1)*300,88-(v-lo)/d*74]),m='M'+p.map(q=>q.map(n=>n.toFixed(1)).join(' ')).join('L');
+ return{pts:p,svg:`<svg class="ln" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">${fill?`<path d="${m}V100H0z" fill="#2563f0" opacity=".12"/>`:''}<path d="${m}" fill="none" stroke="#2563f0" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}}
+const CARDS=['play','discord','github','youtube','issues','forum'];
+function face(k,g){
+ if(k==='play')return`<span class="t">${ic('roblox')}Playing now</span><strong>${nf(g.play)}</strong><span class="${g.avg[0]==='+'?'up':'bad'}">${g.avg} this week</span>${line(g.day).svg}`;
+ if(k==='discord')return`<span class="t">${ic('discord')}Discord</span><strong>${g.discord.length}</strong><span class="sub">bug ${g.discord.length===1?'report':'reports'}</span>${bars([2,4,3,5,g.discord.length+1])}`;
+ if(k==='github')return`<span class="t">${ic('github')}GitHub</span><strong>${g.git.length}</strong><span class="sub">new ${g.git.length===1?'commit':'commits'}</span>${bars([3,1,4,2,g.git.length+1])}`;
+ if(k==='youtube')return`<span class="t">${ic('youtube')}YouTube</span><strong>${g.yt[1]}</strong><span class="sub">trailer views</span>${bars(g.yt[2])}`;
+ if(k==='issues')return`<span class="t">${ic('issues')}Issues</span><strong>${left(g).length}</strong>${urg(g)?`<span class="bad">${urg(g)} urgent</span>`:'<span class="sub">none urgent</span>'}${bars([9,8,9,7,Math.max(1,left(g).length)])}`;
+ return`<span class="t">${ic('forum')}DevForum</span><strong>${g.forum.length}</strong><span class="sub">new ${g.forum.length===1?'reply':'replies'}</span>${bars([1,2,1,3,g.forum.length+1])}`;
+}
+const plot=(a,kind)=>`<div class="pl" data-plot="${kind}">${line(a).svg}</div>`;
+function detail(g){
+ const head=(icn,t,sub,x='')=>`<div class="hd"><button class="bk" data-act="back" aria-label="Back to overview">${svg('M15 5l-7 7 7 7')}</button>${ic(icn)}<div><b>${t}</b><small>${sub}</small></div>${x}</div>`;
+ if(S.v==='play'){const a=S.range==='day'?g.day:g.week,avg=Math.round(a.reduce((x,y)=>x+y)/a.length);
+  return head('roblox','Players',g.name,`<div class="seg"><button data-act="range:day" aria-pressed="${S.range==='day'}">24 hours</button><button data-act="range:week" aria-pressed="${S.range==='week'}">7 days</button></div>`)+`<div class="gr"><div class="fx"><div><b>${nf(g.play)}</b><span>now</span></div><div><b>${nf(Math.max(...a))}</b><span>peak</span></div><div><b>${nf(avg)}</b><span>average</span></div></div>${plot(a,S.range)}</div>`}
+ if(S.v==='discord')return head('discord','Bug reports','Turn a message into an issue')+`<div class="ls">${g.discord.map((d,i)=>`<div class="it"><span class="tx"><b>${d[0]}</b><small>${d[1]}, ${d[2]} ago</small></span><button class="act" data-act="make:${i}" ${g.made[i]?'disabled':''}>${g.made[i]?'Added':'Make issue'}</button></div>`).join('')}</div>`;
+ if(S.v==='github')return head('github','Commits','Click one to see the files')+`<div class="ls">${g.git.map((c,i)=>`<button class="it" data-act="open:git${i}" aria-expanded="${S.open==='git'+i}"><span class="tx"><b>${c[0]}</b><small>${c[1]}, ${c[2]} ago</small>${S.open==='git'+i?`<span class="mo">${c[3].join('<br>')}</span>`:''}</span><small>${s(c[3].length,'file')}</small></button>`).join('')}</div>`;
+ if(S.v==='youtube')return head('youtube',g.yt[0],g.yt[1]+' views in 7 days')+`<div class="split"><div class="gr"><div class="fx"><div><b>${g.yt[1]}</b><span>views</span></div><div><b>${g.yt[3].length}</b><span>new ${g.yt[3].length===1?'comment':'comments'}</span></div></div>${plot(g.yt[2],'yt')}</div><div class="ls" style="overflow:visible;padding-bottom:.2em">${g.yt[3].slice(0,2).map(c=>`<div class="it"><span class="tx"><b>${c[0]}</b><small>${c[1]}</small></span></div>`).join('')}</div></div>`;
+ if(S.v==='issues')return head('issues','Issues',`${left(g).length} open, ${urg(g)} urgent`)+`<div class="ls">${g.issues.map((x,i)=>`<button class="it" role="checkbox" data-act="tick:${i}" aria-checked="${x.done}"><span class="ck">${svg('M5 12l5 5L19 7',3.2)}</span><span class="tx"><b>${x.t}</b></span>${x.u&&!x.done?'<span class="urg">Urgent</span>':''}</button>`).join('')}</div>`;
+ return head('forum','DevForum replies','Click one to read it')+`<div class="ls">${g.forum.map((f,i)=>`<button class="it" data-act="open:f${i}" aria-expanded="${S.open==='f'+i}"><span class="tx"><b>${f[1]}</b><small>on "${f[0]}"</small>${S.open==='f'+i?`<span class="mo">${f[2]}</span>`:''}</span><small>${f[3]}${/day$/.test(f[3])&&!/^\d/.test(f[3])?'':' ago'}</small></button>`).join('')}</div>`;
+}
+const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="none" stroke="#7fb0ff" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="#fff"/><circle cx="31" cy="9" r="6" fill="#fff" stroke="#0f224d" stroke-width="3"/></svg>';
+function mount(el,big){
+ el.innerHTML=`<div class="app${big?' big':''}"><div class="side"><div class="brand">${LOGO}Orbit</div>${G.map((g,i)=>`<button class="pj" data-act="g:${i}"><span>${g.cover}</span><span><b>${g.name}</b><small></small></span></button>`).join('')}<div class="ex">Example data</div></div>
+ <main><div class="top"><div><b></b><span></span></div><button class="full" data-act="${big?'close':'full'}">${big?'Close':'Full screen'}</button></div>
+ <div class="cards">${CARDS.map(k=>`<button class="card" data-act="v:${k}"><span></span></button>`).join('')}</div><div class="dv" hidden style="display:none"></div></main></div>`;
+ roots.push({el,big});
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const [a,x]=b.dataset.act.split(':');
+  if(!big&&matchMedia('(max-aspect-ratio:4/5)').matches){if(a==='v')S.v=x;render();return openDemo()}
+  act(a,x,el,b.dataset.act)});
+ const hover=e=>{const p=e.target.closest?.('.pl');if(p)tip(p,e.clientX)};
+ el.addEventListener('pointermove',hover);el.addEventListener('pointerdown',hover);
+}
+function act(a,x,el,key){
+ const g=G[S.g];
+ if(a==='g'){S.g=+x;S.open=null}else if(a==='v'){S.v=x;S.open=null}else if(a==='back'){key='v:'+S.v;S.v=null}
+ else if(a==='range')S.range=x;else if(a==='open')S.open=S.open===x?null:x;else if(a==='tick')g.issues[x].done=!g.issues[x].done;
+ else if(a==='make'){g.made[x]=1;g.issues.unshift({t:g.discord[x][0],u:0,done:false})}
+ else if(a==='full')return openDemo();else if(a==='close')return dlg.close();
+ render();
+ (el.querySelector(a==='v'?'.bk':`[data-act="${key}"]:not([disabled])`)||el.querySelector('.bk'))?.focus({preventScroll:true});
+}
+function tip(p,cx){
+ const g=G[S.g],k=p.dataset.plot,a=k==='yt'?g.yt[2]:k==='day'?g.day:g.week,r=p.getBoundingClientRect(),i=Math.round(Math.min(1,Math.max(0,(cx-r.left)/r.width))*(a.length-1)),q=line(a).pts[i],n=a.length-1-i;
+ const when=n===0?(k==='day'?'now':'today'):k==='day'?`${n} h ago`:n===1?'yesterday':`${n} days ago`,val=k==='yt'?(a[i]<100?a[i]+'k':a[i])+' views':nf(a[i])+' players',x=q[0]/3;
+ p.querySelectorAll('i,u,em').forEach(e=>e.remove());
+ p.insertAdjacentHTML('beforeend',`<i style="left:${x}%"></i><u style="left:${x}%;top:${q[1]}%"></u><em style="${x>50?`right:${100-x+2}%`:`left:${x+2}%`}">${val}, ${when}</em>`);
+}
+function render(){
+ const g=G[S.g];
+ for(const {el} of roots){
+  el.querySelectorAll('.pj').forEach((b,i)=>{i===S.g?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');const u=urg(G[i]);b.querySelector('small').textContent=u?u+' urgent':nf(G[i].play)+' playing'});
+  el.querySelector('.top b').textContent=g.name;
+  el.querySelector('.top span').textContent=`${s(left(g).length,'open issue')}, ${s(g.discord.length,'bug report')}`;
+  el.querySelectorAll('.card').forEach((c,i)=>c.firstElementChild.innerHTML=face(CARDS[i],g));
+  const d=el.querySelector('.dv'),cards=el.querySelector('.cards'),top=d.scrollTop,old=d.querySelector('.ls')?.scrollTop||0;
+  d.hidden=!S.v;d.style.display=S.v?'':'none';cards.inert=!!S.v;el.querySelector('.top').inert=!!S.v;d.innerHTML=S.v?detail(g):'';
+  const l=d.querySelector('.ls');if(l)l.scrollTop=old;
+ }
+}
+const dlg=document.getElementById('demo');
+function openDemo(){if(!dlg.open){dlg.showModal();document.documentElement.style.overflow='hidden'}}
+dlg.addEventListener('close',()=>{document.documentElement.style.overflow=''});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const lapEl=document.getElementById('lapApp');mount(lapEl,false);mount(document.getElementById('bigApp'),true);render();
+document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',openDemo));
+let on=null;
+return{ready(r){if(r===on)return;on=r;lapEl.inert=!r;if(!r&&S.v&&!dlg.open){S.v=null;render()}}};
+})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),story=$('story'),lap=$('lap'),lid=$('lid'),hero=$('hero'),shade=$('shade');
+const rings=[...document.querySelectorAll('.ring')],caps=[...document.querySelectorAll('.cap')],cards=[...document.querySelectorAll('#front .card')];
+$('keys').innerHTML='<i></i>'.repeat(60)+'<i class="sp"></i>'+'<i></i>'.repeat(4);
+const I=window.ORBIT_ICONS;
+const T=[['Roblox','roblox'],['Discord','discord'],['GitHub','github'],['YouTube','youtube'],['Issues','issues'],['DevForum','forum']];
+$('tiles').innerHTML=T.map(t=>`<div class="tile"><span class="ic" data-i="${t[1]}"></span>${t[0]}</div>`).join('');
+document.querySelectorAll('[data-i]').forEach(e=>{const d=I[e.dataset.i];e.style.setProperty('--c',d[0]);e.setAttribute('aria-hidden','true');e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d[1]}"/></svg>`});
+const tiles=[...document.querySelectorAll('.tile')],inner=cards.map(c=>c.firstElementChild);
+const ramp=(p,a,b)=>{const x=Math.min(1,Math.max(0,(p-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+const links=[...document.querySelectorAll('.links a')];
+function mark(){
+  const y=scrollY+innerHeight*.45,top=i=>$(i).getBoundingClientRect().top+scrollY;let on=-1;
+  if(scrollY>innerHeight*.35&&y<top('end'))on=y>=top('connect')?2:y>=top('side')?1:0;
+  links.forEach((l,i)=>i===on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'));
+}
+addEventListener('scroll',mark,{passive:true});mark();
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const DOCK=[[0,0],[0,1],[1,0],[0,2],[1,2],[1,1]];
+let vw,vh,L,spots,sizes;
+function measure(){
+  vw=stage.clientWidth;vh=stage.clientHeight;
+  L={x:lap.offsetLeft,y:lap.offsetTop,w:lap.offsetWidth,h:lap.offsetHeight};
+  spots=cards.map(c=>{let x=c.offsetWidth/2,y=c.offsetHeight/2,e=c;while(e&&e!==lap){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[L.x+x,L.y+y]});
+  sizes=tiles.map(t=>[t.offsetWidth,t.offsetHeight]);
+}
+let cur=0,drift=0,last=0,on=true,raf=0;
+const target=()=>Math.min(1,Math.max(0,(scrollY-story.offsetTop)/((story.offsetHeight-vh)*.8)));
+function draw(p){
+  const tall=vw<vh*.8,open=ramp(p,.05,.27),zoom=ramp(p,.78,.94),hinge=L.y+L.h;
+  lid.style.transform=`rotateX(${mix(-107,0,open)}deg)`;
+  const s1=Math.min(1.14,vw*.95/L.w),y0=vh*(tall?.62:.66)-hinge,y1=vh*.57+L.h*s1/2-hinge;
+  lap.style.transform=`translateY(${mix(mix(y0,0,open),y1,zoom)}px) scale(${mix(mix(tall?.92:.74,1,open),s1,zoom)})`;
+  window.orbitDemo.ready(p>.78);
+  const h=1-ramp(p,.02,.09);
+  hero.style.opacity=h;hero.style.visibility=h<.02?'hidden':'visible';
+  [[.11,.16,.31,.35],[.36,.4,.72,.76],[.8,.86,2,3]].forEach((r,i)=>{caps[i].style.opacity=ramp(p,r[0],r[1])*(1-ramp(p,r[2],r[3]))});
+  /* The whole orbit runs behind the laptop. Before flying in, every label parks in clear space beside it (above it on phones). */
+  const sides=L.x>=118,cx=vw/2,cy=vh*(sides?mix(.77,.54,open):.71),rx=sides?Math.min(vw*.44,vw/2-84):vw/2-66,ry=vh*(sides?mix(.1,.22,open):.17),out=1-ramp(p,.55,.75);
+  const park=sides?ramp(p,.2,.34):ramp(p,.05,.22);
+  rings.forEach((r,i)=>{const k=1+i*.34;r.style.width=rx*2*k+'px';r.style.height=ry*2*k+'px';r.style.transform=`translate(${cx-rx*k}px,${cy-ry*k}px)`;r.style.opacity=out});
+  shade.style.opacity=1-open;
+  tiles.forEach((t,i)=>{
+    const f=ramp(p,.38+i*.05,.5+i*.05),a=i/6*Math.PI*2+.45+p*4.4+drift,z=Math.sin(a),[c,w]=DOCK[i];
+    const dx=sides?(c?vw-L.x/2:L.x/2):vw*(.19+.31*(i%3)),dy=sides?L.y+L.h*(.2+.3*w):L.y-(i<3?80:32);
+    const ox=mix(cx+Math.cos(a)*rx,dx,park),oy=mix(cy+z*ry,dy,park);
+    const x=mix(ox,spots[i][0],f),y=mix(oy,spots[i][1],f);
+    t.style.transform=`translate(${x-sizes[i][0]/2}px,${y-sizes[i][1]/2}px) scale(${mix(mix(.92+z*.08,sides?1:.86,park),.7,f)})`;
+    t.style.zIndex=f>0?15:5;t.style.opacity=1-ramp(f,.86,1);inner[i].style.opacity=ramp(f,.8,1);
+  });
+}
+function tick(now){
+  raf=0;const dt=Math.min(50,now-last);last=now;drift+=dt*.00009;cur+=(target()-cur)*(1-Math.exp(-dt/70));
+  draw(cur);if(on)raf=requestAnimationFrame(tick);
+}
+function mode(){
+  cancelAnimationFrame(raf);raf=0;document.documentElement.classList.toggle('still',calm.matches);
+  if(calm.matches){for(const e of[lid,lap,hero])e.removeAttribute('style');lid.style.transform='none';inner.forEach(e=>e.style.opacity=1);window.orbitDemo.ready(true);return}
+  measure();cur=target();draw(cur);last=performance.now();if(on)raf=requestAnimationFrame(tick);
+}
+new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf&&!calm.matches){last=performance.now();raf=requestAnimationFrame(tick)}}).observe(stage);
+const sizer=new ResizeObserver(()=>{if(!calm.matches){measure();draw(cur)}});sizer.observe(stage);
+/* Connect section: accounts travel along the orbit into place, then light flows to Orbit */
+const sky=document.querySelector('.sky'),accs=[...sky.children],narrow=matchMedia('(max-width:900px)');
+const ends=[158,134,90,46,22].map(d=>d*Math.PI/180);
+const flows=accs.map(()=>{const i=document.createElement('li');i.className='flow';i.setAttribute('aria-hidden','true');i.style.cssText='width:9px;margin:-4.5px;left:0;top:0';sky.append(i);return i});
+let q=0,skyOn=false,skyRaf=0,skyLast=0;
+function drawSky(now){
+  const w=sky.clientWidth,h=sky.clientHeight;
+  accs.forEach((li,i)=>{
+    const f=ramp(q,i*.09,.62+i*.09);
+    if(narrow.matches){li.style.cssText=`transform:translateX(${(1-f)*70}px);opacity:${.2+.8*f}`;flows[i].style.opacity=0;return}
+    const a=mix(-.35,ends[i],f),x=w*(.5+.42*Math.cos(a)),y=h*(1-.76*Math.sin(a));
+    li.style.cssText=`left:${x}px;top:${y-37}px`;
+    const t=(now/3400+i*.37)%1,k=mix(.42,.86,t);
+    flows[i].style.transform=`translate(${mix(x,w/2,k)}px,${mix(y,h*1.02,k)}px)`;
+    flows[i].style.opacity=ramp(q,.94,1)*Math.sin(Math.PI*t);
+  });
+}
+function skyTick(now){
+  skyRaf=0;const dt=Math.min(50,now-skyLast);skyLast=now;
+  const b=sky.getBoundingClientRect(),v=innerHeight,goal=Math.min(1,Math.max(0,narrow.matches?(v-b.top)/(v*.62):(v-b.top-b.height*.36)/(b.height*.6)));
+  q+=(goal-q)*(1-Math.exp(-dt/110));if(Math.abs(goal-q)<.002)q=goal;
+  drawSky(now);if(skyOn&&!calm.matches)skyRaf=requestAnimationFrame(skyTick);
+}
+function skyStart(){
+  if(calm.matches)return;
+  if(skyOn&&!skyRaf){skyLast=performance.now();skyRaf=requestAnimationFrame(skyTick)}
+}
+accs.forEach(li=>{li.dataset.pos=li.getAttribute('style')});
+new IntersectionObserver(e=>{skyOn=e[0].isIntersecting;skyStart()},{rootMargin:'80px'}).observe(sky);
+calm.addEventListener('change',()=>{if(calm.matches){cancelAnimationFrame(skyRaf);skyRaf=0;accs.forEach(li=>li.setAttribute('style',li.dataset.pos));flows.forEach(f=>f.style.opacity=0)}else skyStart()});
+document.fonts?.ready.then(()=>{if(!calm.matches)measure()});
+calm.addEventListener('change',mode);mode();
+}
+</script>
+</body>
+</html>
