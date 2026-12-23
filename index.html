@@ -164,48 +164,63 @@ a{color:inherit}
 .vs{background:#fdfeff;padding-top:clamp(100px,12vw,170px)}
 .vs .hd{padding:0 20px;text-align:center}
 .vs .sub{font-size:21px;line-height:1.4;margin:22px auto 0;max-width:27em}
-#cmp{--p:45%;position:relative;height:min(78svh,640px);min-height:560px;margin-top:clamp(40px,5vw,70px);overflow:hidden;background:#e9edf3;color:#4c5970;user-select:none;-webkit-user-select:none}
+#cmp{--p:0px;--k:46px;position:relative;height:min(78svh,640px);min-height:560px;margin-top:clamp(40px,5vw,70px);overflow:hidden;background:#e9edf3;color:#4c5970;user-select:none;-webkit-user-select:none}
 #cmp .lay{position:absolute;inset:0}
-#cmp .orb{clip-path:inset(0 0 0 var(--p));background:radial-gradient(70% 90% at 70% 110%,#3f86ff,transparent),linear-gradient(160deg,#0c1d45,#1a48b4);color:#fff}
+#cmp .orb{clip-path:inset(0 calc(100% - var(--p)) 0 0);background:radial-gradient(70% 90% at 70% 110%,#3f86ff,transparent),linear-gradient(160deg,#0c1d45,#1a48b4);color:#fff}
 #cmp svg.cv{position:absolute;inset:0;width:100%;height:100%}
 #cmp h3{position:absolute;top:30px;font-size:24px;letter-spacing:-.035em}
-.ana h3{left:max(5vw,20px)}.orb h3{right:max(5vw,20px)}
+#cmp h3{left:max(5vw,20px)}
 .say{position:absolute;bottom:clamp(34px,6svh,60px);font-weight:600;font-size:clamp(24px,2.9vw,42px);line-height:1.06;letter-spacing:-.045em;text-wrap:balance}
-.ana .say{left:max(5vw,20px);max-width:9.4em}
-.orb .say{right:max(5vw,20px);max-width:8.6em;text-align:right}
-.pin{position:absolute;left:var(--x);top:var(--y)}
+.say{left:max(5vw,20px);max-width:9.4em}
+.pin{position:absolute;left:var(--px);top:var(--y)}
 .pin>i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgb(140 190 255/.35),0 0 30px 6px rgb(120 180 255/.7)}
 .pin>div{position:absolute;left:var(--l,-30px);top:var(--t,28px);width:max-content;max-width:min(320px,52vw);display:flex;align-items:center;gap:13px;background:#fff;color:var(--soft);border-radius:20px;padding:13px 20px 13px 13px;font-size:15px;line-height:1.35;box-shadow:0 26px 44px -16px rgb(3 14 55/.75)}
 .pin b{display:block;font-weight:600;font-size:17px;letter-spacing:-.02em;color:var(--ink)}.pin .ic{font-size:23px}
-.p2{--l:26px;--t:-104px}.p3{--t:-108px}.p3>div{left:auto;right:max(28px - 24vw,-260px)}
+.p2{--l:26px;--t:-104px}.p3>div{left:auto;right:max(28px - 24vw,-260px)}
 @media(max-width:1100px){.p1{--l:-90px}}
-#bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none;box-shadow:0 0 24px rgb(6 22 70/.35)}
-#bar span{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;box-shadow:0 14px 34px -8px rgb(6 22 70/.6)}
+#bar{position:absolute;top:0;bottom:0;left:var(--p);width:4px;margin-left:-2px;background:#fff;pointer-events:none;box-shadow:0 0 24px rgb(6 22 70/.35)}
+#bar span{position:absolute;left:calc(var(--k) - var(--p));top:57%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;box-shadow:0 14px 34px -8px rgb(6 22 70/.6)}
 #cmp input{position:absolute;top:0;left:-32px;width:calc(100% + 64px);height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
 #cmp input::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:640px}#cmp input::-moz-range-thumb{width:64px;height:640px;border:0}
+#bar b{position:absolute;left:calc(var(--k) - var(--p) + 46px);top:57%;height:44px;margin-top:-22px;padding:0 19px;display:flex;align-items:center;border-radius:99px;background:var(--blue);color:#fff;font-weight:500;font-size:16px;white-space:nowrap;box-shadow:var(--glow);transition:opacity .2s}
+#cmp.used #bar b{opacity:0}
 #cmp input:focus-visible+#bar span{outline:4px solid #ffd25e;outline-offset:3px}
 @media(max-width:760px){
 .vs .hd{text-align:left}.vs .sub{margin-left:0}
-#cmp{--p:40%;height:620px}#cmp h3{top:22px;font-size:21px}
-.ana .say{max-width:34vw;font-size:21px}.orb .say{max-width:50vw;font-size:21px}
+#cmp{height:660px}#cmp h3{top:22px;font-size:21px}
+.say{max-width:9.6em;font-size:26px}.orb .say{font-size:22px;max-width:none;bottom:24px}
 .pin>div{width:51vw;max-width:none;padding:11px 12px 11px 11px;gap:10px;font-size:13.5px;border-radius:17px}.pin b{font-size:15px;line-height:1.2}.pin .ic{font-size:18px}
-.p1{--l:-17vw;--t:190px}.p1::before{content:"";position:absolute;left:-1px;top:0;width:2px;height:192px;background:rgb(200 224 255/.75)}.p1>div{width:32vw}.p1 .ic{display:none}.p2{--l:-7vw;--t:-118px}.p3{--t:-112px}.p3>div{right:-20vw}
-#bar span{width:54px;height:54px;margin:-27px}
+.p1{--l:-17vw;--t:190px}.p1::before{content:"";position:absolute;left:-1px;top:0;width:2px;height:192px;background:rgb(200 224 255/.75)}.p1>div{width:32vw}.p1 .ic{display:none}.p2{--l:-7vw;--t:-118px}.p3{--t:24px}.p3>div{right:-20vw}
+#bar span{width:54px;height:54px;margin:-27px}#bar b{margin-left:-6px}
 }
 </style>
 <section class="vs" aria-label="How Orbit differs from analytics">
 <div class="hd"><h2>Not another analytics tool.</h2>
-<p class="sub">A chart shows you the drop. Orbit shows you what happened around it. Drag to compare.</p></div>
+<p class="sub">A chart shows you the drop. Orbit shows you what happened around it. Slide to compare.</p></div>
 <div id="cmp">
 <div class="lay ana"><svg class="cv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78V100H0z" fill="#dde3ec"/><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78" fill="none" stroke="#94a1b8" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h3>Analytics</h3><p class="say" style="color:inherit">Players are down. Good luck finding out why.</p></div>
 <div class="lay orb"><svg class="cv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78V100H0z" fill="#6aa8ff" opacity=".2"/><path d="M0 46C8 44 16 40 24 38S32 33 38 32 47 31 52 34 60 48 64 56 71 66 76 70 90 77 100 78" fill="none" stroke="#a9cdff" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h3>Orbit</h3>
-<div class="pin p1" style="--x:24%;--y:38%"><i></i><div><span class="ic" data-i="github"></span><span><b>New reward system</b>Pushed by you, 6 h ago</span></div></div>
-<div class="pin p2" style="--x:52%;--y:34%"><i></i><div><span class="ic" data-i="discord"></span><span><b>Daily reward can't be claimed</b>First bug report, 4 h ago</span></div></div>
-<div class="pin p3" style="--x:76%;--y:70%"><i></i><div><span class="ic" data-i="issues"></span><span><b>Towers lost after rejoining</b>Urgent issue, still open</span></div></div>
+<div class="pin p1" style="--px:24%;--y:38%"><i></i><div><span class="ic" data-i="github"></span><span><b>New reward system</b>Pushed by you, 6 h ago</span></div></div>
+<div class="pin p2" style="--px:52%;--y:34%"><i></i><div><span class="ic" data-i="discord"></span><span><b>Daily reward can't be claimed</b>First bug report, 4 h ago</span></div></div>
+<div class="pin p3" style="--px:76%;--y:70%"><i></i><div><span class="ic" data-i="issues"></span><span><b>Towers lost after rejoining</b>Urgent issue, still open</span></div></div>
 <p class="say" style="color:inherit">Now you know where to look.</p></div>
-<input id="cmpr" type="range" min="0" max="100" step="0.1" aria-label="Compare analytics with Orbit"><div id="bar" aria-hidden="true"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span></div>
+<input id="cmpr" type="range" min="0" max="100" step="0.1" value="0" aria-label="Compare analytics with Orbit"><div id="bar" aria-hidden="true"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span><b>Slide to see Orbit</b></div>
 </div>
-<script>{const c=document.getElementById('cmp'),r=document.getElementById('cmpr');r.value=parseFloat(getComputedStyle(c).getPropertyValue('--p'));r.addEventListener('input',()=>c.style.setProperty('--p',Math.min(97,Math.max(3,+r.value))+'%'))}</script>
+<script>{
+const c=document.getElementById('cmp'),r=document.getElementById('cmpr'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let w=1,used=false,seen=false,raf=0,t0=0;
+const put=(p,k)=>{c.style.setProperty('--p',p+'px');c.style.setProperty('--k',k+'px')};
+const set=()=>{w=c.clientWidth;const v=+r.value,p=v<2?0:v>98?w:w*v/100;put(p,Math.min(w-46,Math.max(46,p)))};
+/* small nudge so people see it can be moved; stops for good at the first touch */
+const hop=t=>{const b=(a,z,h)=>t>a&&t<z?h*Math.sin((t-a)/(z-a)*Math.PI):0;return b(.3,1.05,1)+b(1.05,1.5,.38)+b(1.5,1.78,.12)};
+const tick=n=>{raf=0;if(used||!seen||still.matches)return;const e=hop(((n-t0)/1000)%3.2);put(104*e,46+58*e);raf=requestAnimationFrame(tick)};
+const start=()=>{if(!raf&&!used&&seen&&!still.matches){t0=performance.now();raf=requestAnimationFrame(tick)}};
+const stop=()=>{if(used)return;used=true;c.classList.add('used');cancelAnimationFrame(raf);set()};
+r.value=0;set();
+r.addEventListener('pointerdown',stop);r.addEventListener('input',()=>{stop();set()});
+new ResizeObserver(()=>{if(used||!raf)set()}).observe(c);
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()},{threshold:.45}).observe(c);
+}</script>
 </section>
 
 <style>
@@ -288,7 +303,7 @@ footer{position:relative;z-index:2;margin-top:-76px;min-height:76px;color:#e3edf
 
 <script>
 /* Demo dashboard: one state, shown in the laptop and in the large view. All data is made up. */
-window.ORBIT_ICONS={roblox:['#1d2433','M7 8h10a4 4 0 014 4l1 4a2 2 0 01-4 1l-2-2H8l-2 2a2 2 0 01-4-1l1-4a4 4 0 014-4zM8 10v3M6.500 11.500h3M16 11.500h.01'],discord:['#5865f2','M4 5h16v11H11l-5 4v-4H4z'],github:['#24292f','M6 8v8M6 8a2 2 0 100-4 2 2 0 000 4zM6 20a2 2 0 100-4 2 2 0 000 4zM18 10a2 2 0 100-4 2 2 0 000 4zM18 10c0 4-8 3-12 6'],youtube:['#e8323c','M3 7h12v10H3zM15 11l6-3v8l-6-3'],issues:['#0f9d78','M5 12l4 4L19 6'],forum:['#2563f0','M4 6h16M4 12h16M4 18h9']};
+window.ORBIT_ICONS={roblox:['#1d2433','M7 8h10a4 4 0 014 4l1 4a2 2 0 01-4 1l-2-2H8l-2 2a2 2 0 01-4-1l1-4a4 4 0 014-4zM8 10v3M6.500 11.500h3M16 11.500h.01'],discord:['#5865f2','M4 5h16v11H11l-5 4v-4H4z'],github:['#24292f','M6 8v8M6 8a2 2 0 100-4 2 2 0 000 4zM6 20a2 2 0 100-4 2 2 0 000 4zM18 10a2 2 0 100-4 2 2 0 000 4zM18 10c0 4-8 3-12 6'],youtube:['#e8323c','M3 7h12v10H3zM15 11l6-3v8l-6-3'],issues:['#e0561b','M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5v5.500M12 16.500h.01'],forum:['#2563f0','M4 6h16M4 12h16M4 18h9']};
 window.orbitDemo=(()=>{
 const I=window.ORBIT_ICONS,[garden,night,tower]=[...document.querySelectorAll('.proj svg')].map(s=>{const c=s.cloneNode(true);c.setAttribute('preserveAspectRatio','xMidYMid slice');return c.outerHTML});
 const G=[
